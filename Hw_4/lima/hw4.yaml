@@ -1,0 +1,12 @@
+# Optional separate VM. The default launcher reuses hw2 from previous homework.
+minimumLimaVersion: 2.0.0
+base:
+- template:_images/ubuntu-24.04
+vmType: vz
+cpus: 2
+memory: 2GiB
+disk: 10GiB
+mounts: []
+containerd:
+  system: false
+  user: false

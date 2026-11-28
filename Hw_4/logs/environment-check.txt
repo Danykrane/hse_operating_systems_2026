@@ -1,0 +1,32 @@
+Actual local validation: 2026-11-28T12:25:51.761189+03:00
+No Linux RAID experiment executed.
+
+$ bash -n hse_operating_systems_2026/Hw_4/scripts/raid1-demo.sh
+
+exit_code=0
+
+$ bash -n hse_operating_systems_2026/Hw_4/scripts/run-mac.sh
+
+exit_code=0
+
+$ bash hse_operating_systems_2026/Hw_4/scripts/raid1-demo.sh --help
+sudo bash raid1-demo.sh [--auto]
+
+exit_code=0
+
+$ bash hse_operating_systems_2026/Hw_4/scripts/run-mac.sh --help
+bash scripts/run-mac.sh [--auto|--interactive] [--new-vm]
+
+exit_code=0
+
+$ bash hse_operating_systems_2026/Hw_4/scripts/raid1-demo.sh --auto
+Run inside Linux VM, not macOS.
+
+exit_code=1
+
+$ limactl shell --workdir /tmp hw2 -- uname -a
+time="2026-11-28T12:25:51+03:00" level=warning msg="failed to detect whether running under rosetta, assuming false" error="failed to read sysctl \"sysctl.proc_translated\": operation not permitted"
+time="2026-11-28T12:25:51+03:00" level=error msg="Instance `hw2` has configuration errors" error="failed to determine the boot session ID: operation not permitted\nfailed to determine the boot session ID: operation not permitted"
+ssh: connect to host 127.0.0.1 port 49897: Operation not permitted
+
+exit_code=255

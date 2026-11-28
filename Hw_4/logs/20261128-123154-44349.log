@@ -1,0 +1,315 @@
+VM=hw2; log=/Users/swetiliy/Documents/HSE/operating_systems_2026/hse_operating_systems_2026/Hw_4/logs/20261128-123154-44349.log
+limactl version 2.2.1
+time="2026-11-28T12:31:54+03:00" level=info msg="Using the existing instance `hw2`"
+time="2026-11-28T12:31:54+03:00" level=info msg="The instance `hw2` is already running. Run `limactl shell hw2` to open the shell."
+=== 0. Environment ===
+
+$ date -Is
+2026-11-28T12:31:54+03:00
+
+$ uname -a
+Linux lima-hw2 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:39:52 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+$ mdadm --version
+mdadm - v4.3 - 2024-02-15 - Ubuntu 4.3-1ubuntu2.1
+
+$ df -h /var/tmp
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       8.7G  4.8G  3.9G  55% /
+Temporary files: /var/tmp/hw41.FSkEQga3
+Three 256 MiB files; two members and one replacement. No physical disk arguments accepted.
+=== 1. Create RAID 1 ===
+
+$ truncate -s 256M /var/tmp/hw41.FSkEQga3/disk1.img
+disk1.img -> /dev/loop0
+
+$ truncate -s 256M /var/tmp/hw41.FSkEQga3/disk2.img
+disk2.img -> /dev/loop1
+
+$ truncate -s 256M /var/tmp/hw41.FSkEQga3/disk3.img
+disk3.img -> /dev/loop2
+
+$ mdadm --create /dev/md/hw41.FSkEQga3 --metadata=1.2 --level=1 --raid-devices=2 --bitmap=none --run /dev/loop0 /dev/loop1
+mdadm: array /dev/md/hw41.FSkEQga3 started.
+
+$ udevadm settle
+
+$ sync
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop1[1] loop0[0]
+      261120 blocks super 1.2 [2/2] [UU]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.FSkEQga3
+/dev/md/hw41.FSkEQga3:
+           Version : 1.2
+     Creation Time : Sat Nov 28 12:31:54 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 12:31:56 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.FSkEQga3  (local to host lima-hw2)
+              UUID : 347d3fa3:3be310d2:86f5e169:4bc98fe5
+            Events : 17
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      active sync   /dev/loop1
+degraded=0
+sync_action=idle
+CHECK initial_healthy=PASS
+=== 2. ext4, text and binary data ===
+
+$ mkfs.ext4 -L HW41_RAID1 /dev/md/hw41.FSkEQga3
+mke2fs 1.47.0 (5-Feb-2023)
+Discarding device blocks:     0/65280           done                            
+Creating filesystem with 65280 4k blocks and 65280 inodes
+Filesystem UUID: c1a32652-0548-403b-9e99-6cfd8e6b569a
+Superblock backups stored on blocks: 
+	32768
+
+Allocating group tables: 0/2   done                            
+Writing inode tables: 0/2   done                            
+Creating journal (4096 blocks): done
+Writing superblocks and filesystem accounting information: 0/2   done
+
+
+$ mount /dev/md/hw41.FSkEQga3 /var/tmp/hw41.FSkEQga3/mnt
+
+$ dd if=/dev/urandom of=/var/tmp/hw41.FSkEQga3/mnt/payload.bin bs=1M count=8 conv=fsync status=none
+
+$ cat /var/tmp/hw41.FSkEQga3/SHA256SUMS
+5f6d23036db23e8005746e55218b7ec83df683fb8dabdf51030bf13fc2ec8738  hello.txt
+0ae85b4f2ab89cdfcc1d3685db976278479bc4dd75f34ae856efc0d1e7996c72  payload.bin
+
+$ od -Ax -tx1 -N64 /var/tmp/hw41.FSkEQga3/mnt/payload.bin
+000000 e5 7a 1b 9a 63 de 8e 32 e8 5d cf 02 2b ec da c5
+000010 f5 3d 33 0e 6f 7d 04 88 a0 f3 69 e1 c3 b8 f9 df
+000020 4e 82 46 0e fa ea af 42 10 7b 07 e9 89 0c 08 d9
+000030 ff ff 18 aa 07 e7 ac 45 bc 3d 6b c7 33 7f 74 fd
+000040
+
+$ findmnt /var/tmp/hw41.FSkEQga3/mnt
+TARGET                     SOURCE     FSTYPE OPTIONS
+/var/tmp/hw41.FSkEQga3/mnt /dev/md127 ext4   rw,relatime
+
+$ sync
+
+$ umount /var/tmp/hw41.FSkEQga3/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.FSkEQga3
+
+$ mount /dev/md/hw41.FSkEQga3 /var/tmp/hw41.FSkEQga3/mnt
+
+$ sha256sum --check /var/tmp/hw41.FSkEQga3/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+CHECK baseline_data=PASS
+=== 3. Simulated failure of disk2 ===
+
+$ mdadm /dev/md/hw41.FSkEQga3 --fail /dev/loop1
+mdadm: set /dev/loop1 faulty in /dev/md/hw41.FSkEQga3
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop1[1](F) loop0[0]
+      261120 blocks super 1.2 [2/1] [U_]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.FSkEQga3
+/dev/md/hw41.FSkEQga3:
+           Version : 1.2
+     Creation Time : Sat Nov 28 12:31:54 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 12:31:57 2026
+             State : active, degraded 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 1
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.FSkEQga3  (local to host lima-hw2)
+              UUID : 347d3fa3:3be310d2:86f5e169:4bc98fe5
+            Events : 19
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      faulty   /dev/loop1
+degraded=1
+sync_action=recover
+
+$ sync
+
+$ umount /var/tmp/hw41.FSkEQga3/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.FSkEQga3
+
+$ mount /dev/md/hw41.FSkEQga3 /var/tmp/hw41.FSkEQga3/mnt
+
+$ sha256sum --check /var/tmp/hw41.FSkEQga3/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+
+$ sync
+
+$ umount /var/tmp/hw41.FSkEQga3/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.FSkEQga3
+
+$ mount /dev/md/hw41.FSkEQga3 /var/tmp/hw41.FSkEQga3/mnt
+
+$ sha256sum --check /var/tmp/hw41.FSkEQga3/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+during-failure.txt: OK
+CHECK degraded_read_write=PASS
+=== 4. Remove failed member, add a NEW disk ===
+
+$ mdadm /dev/md/hw41.FSkEQga3 --remove /dev/loop1
+mdadm: hot removed /dev/loop1 from /dev/md/hw41.FSkEQga3
+
+$ mdadm /dev/md/hw41.FSkEQga3 --add /dev/loop2
+mdadm: added /dev/loop2
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop2[2] loop0[0]
+      261120 blocks super 1.2 [2/1] [U_]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.FSkEQga3
+/dev/md/hw41.FSkEQga3:
+           Version : 1.2
+     Creation Time : Sat Nov 28 12:31:54 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 12:31:57 2026
+             State : active, degraded 
+    Active Devices : 1
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 1
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.FSkEQga3  (local to host lima-hw2)
+              UUID : 347d3fa3:3be310d2:86f5e169:4bc98fe5
+            Events : 24
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       2       7        2        1      spare rebuilding   /dev/loop2
+degraded=1
+sync_action=recover
+
+$ sync
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop2[2] loop0[0]
+      261120 blocks super 1.2 [2/2] [UU]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.FSkEQga3
+/dev/md/hw41.FSkEQga3:
+           Version : 1.2
+     Creation Time : Sat Nov 28 12:31:54 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 12:32:23 2026
+             State : active 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.FSkEQga3  (local to host lima-hw2)
+              UUID : 347d3fa3:3be310d2:86f5e169:4bc98fe5
+            Events : 45
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       2       7        2        1      active sync   /dev/loop2
+degraded=0
+sync_action=idle
+CHECK replacement_members=PASS
+=== 5. Check all files after rebuild ===
+
+$ sync
+
+$ umount /var/tmp/hw41.FSkEQga3/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.FSkEQga3
+
+$ mount /dev/md/hw41.FSkEQga3 /var/tmp/hw41.FSkEQga3/mnt
+
+$ sha256sum --check /var/tmp/hw41.FSkEQga3/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+during-failure.txt: OK
+
+$ cat /var/tmp/hw41.FSkEQga3/mnt/during-failure.txt
+This file was written while one disk was failed.
+
+$ df -h /var/tmp/hw41.FSkEQga3/mnt
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md127      223M  8.1M  197M   4% /var/tmp/hw41.FSkEQga3/mnt
+CHECK restored_data=PASS
+RESULT=PASS: healthy -> degraded -> new member -> healthy; all SHA-256 checks passed.
+Final Enter releases the temporary array and files. The host log is retained.
+--- Cleanup: only resources allocated by this run ---
+mdadm: stopped /dev/md/hw41.FSkEQga3
+EXIT_CODE=0
