@@ -1,0 +1,211 @@
+Homework 7.1 — 2026-11-28 13:45:49 MSK
+Client:
+ Version:           29.8.2
+ API version:       1.56
+ Go version:        go1.26.8
+ Git commit:        7fc2dff
+ Built:             Sun Oct 11 12:42:20 2026
+ OS/Arch:           darwin/arm64
+ Context:           orbstack
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.8.2
+  API version:      1.56 (minimum version 1.40)
+  Go version:       go1.26.8
+  Git commit:       8af9fe3
+  Built:            Wed Sep 30 19:32:49 2026
+  OS/Arch:          linux/arm64
+  Experimental:     true
+ containerd:
+  Version:          v2.3.6
+  GitCommit:        ee2735368117d2eb259779949d5e75cdafec9761
+ runc:
+  Version:          1.5.2
+  GitCommit:        29dd3dc2b13b4123162e5fe132504bb4b15569f1
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Docker Compose version v5.5.0
+ Container hw71-source-1 Running 
+ Container hw71-replica-1 Running 
+ Container hw71-source-1 Waiting 
+ Container hw71-replica-1 Waiting 
+ Container hw71-source-1 Healthy 
+ Container hw71-replica-1 Healthy 
+*************************** 1. row ***************************
+             Replica_IO_State: Waiting for source to send event
+                  Source_Host: source
+                  Source_User: repl
+                  Source_Port: 3306
+                Connect_Retry: 2
+              Source_Log_File: mysql-bin.000003
+          Read_Source_Log_Pos: 1252
+               Relay_Log_File: relay-bin.000002
+                Relay_Log_Pos: 940
+        Relay_Source_Log_File: mysql-bin.000003
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+              Replicate_Do_DB: 
+          Replicate_Ignore_DB: 
+           Replicate_Do_Table: 
+       Replicate_Ignore_Table: 
+      Replicate_Wild_Do_Table: 
+  Replicate_Wild_Ignore_Table: 
+                   Last_Errno: 0
+                   Last_Error: 
+                 Skip_Counter: 0
+          Exec_Source_Log_Pos: 1252
+              Relay_Log_Space: 1145
+              Until_Condition: None
+               Until_Log_File: 
+                Until_Log_Pos: 0
+           Source_SSL_Allowed: Yes
+           Source_SSL_CA_File: 
+           Source_SSL_CA_Path: 
+              Source_SSL_Cert: 
+            Source_SSL_Cipher: 
+               Source_SSL_Key: 
+        Seconds_Behind_Source: 0
+Source_SSL_Verify_Server_Cert: No
+                Last_IO_Errno: 0
+                Last_IO_Error: 
+               Last_SQL_Errno: 0
+               Last_SQL_Error: 
+  Replicate_Ignore_Server_Ids: 
+             Source_Server_Id: 1
+                  Source_UUID: 33f898f2-eb18-11f1-b4d6-fe88f7d29c78
+             Source_Info_File: mysql.slave_master_info
+                    SQL_Delay: 0
+          SQL_Remaining_Delay: NULL
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+           Source_Retry_Count: 10
+                  Source_Bind: 
+      Last_IO_Error_Timestamp: 
+     Last_SQL_Error_Timestamp: 
+               Source_SSL_Crl: 
+           Source_SSL_Crlpath: 
+           Retrieved_Gtid_Set: 33f898f2-eb18-11f1-b4d6-fe88f7d29c78:8-9
+            Executed_Gtid_Set: 33f85d01-eb18-11f1-b808-b273c1e2d48d:1-5,
+33f898f2-eb18-11f1-b4d6-fe88f7d29c78:1-9
+                Auto_Position: 1
+         Replicate_Rewrite_DB: 
+                 Channel_Name: 
+           Source_TLS_Version: 
+       Source_public_key_path: 
+        Get_Source_public_key: 0
+            Network_Namespace: 
+SETUP=PASS
+NAME             IMAGE       COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+hw71-replica-1   mysql:8.4   "docker-entrypoint.s…"   replica   4 minutes ago   Up 4 minutes (healthy)   3306/tcp, 33060/tcp
+hw71-source-1    mysql:8.4   "docker-entrypoint.s…"   source    4 minutes ago   Up 4 minutes (healthy)   3306/tcp, 33060/tcp
+SERVER=source
+8.4.13	1	33f898f2-eb18-11f1-b4d6-fe88f7d29c78	ON	ON	0	0
+SERVER=replica
+8.4.13	2	33f85d01-eb18-11f1-b808-b273c1e2d48d	ON	ON	1	1
+CHECK insert=PASS
+CHECK update=PASS
+CHECK delete=PASS
+ERROR 1290 (HY000) at line 1: The MySQL server is running with the --super-read-only option so it cannot execute this statement
+CHECK replica_write_protection=PASS
+CHECK paused_replica_has_no_new_row=PASS
+CHECK gtid_catch_up=PASS
+ Container hw71-replica-1 Restarting 
+ Container hw71-replica-1 Started 
+ Container hw71-source-1 Running 
+ Container hw71-replica-1 Running 
+ Container hw71-replica-1 Waiting 
+ Container hw71-source-1 Waiting 
+ Container hw71-source-1 Healthy 
+ Container hw71-replica-1 Healthy 
+CHECK replica_restart=PASS
+CHECK all_rows_equal=PASS
+*************************** 1. row ***************************
+             Replica_IO_State: Waiting for source to send event
+                  Source_Host: source
+                  Source_User: repl
+                  Source_Port: 3306
+                Connect_Retry: 2
+              Source_Log_File: mysql-bin.000003
+          Read_Source_Log_Pos: 2854
+               Relay_Log_File: relay-bin.000005
+                Relay_Log_Pos: 742
+        Relay_Source_Log_File: mysql-bin.000003
+           Replica_IO_Running: Yes
+          Replica_SQL_Running: Yes
+              Replicate_Do_DB: 
+          Replicate_Ignore_DB: 
+           Replicate_Do_Table: 
+       Replicate_Ignore_Table: 
+      Replicate_Wild_Do_Table: 
+  Replicate_Wild_Ignore_Table: 
+                   Last_Errno: 0
+                   Last_Error: 
+                 Skip_Counter: 0
+          Exec_Source_Log_Pos: 2854
+              Relay_Log_Space: 947
+              Until_Condition: None
+               Until_Log_File: 
+                Until_Log_Pos: 0
+           Source_SSL_Allowed: Yes
+           Source_SSL_CA_File: 
+           Source_SSL_CA_Path: 
+              Source_SSL_Cert: 
+            Source_SSL_Cipher: 
+               Source_SSL_Key: 
+        Seconds_Behind_Source: 0
+Source_SSL_Verify_Server_Cert: No
+                Last_IO_Errno: 0
+                Last_IO_Error: 
+               Last_SQL_Errno: 0
+               Last_SQL_Error: 
+  Replicate_Ignore_Server_Ids: 
+             Source_Server_Id: 1
+                  Source_UUID: 33f898f2-eb18-11f1-b4d6-fe88f7d29c78
+             Source_Info_File: mysql.slave_master_info
+                    SQL_Delay: 0
+          SQL_Remaining_Delay: NULL
+    Replica_SQL_Running_State: Replica has read all relay log; waiting for more updates
+           Source_Retry_Count: 10
+                  Source_Bind: 
+      Last_IO_Error_Timestamp: 
+     Last_SQL_Error_Timestamp: 
+               Source_SSL_Crl: 
+           Source_SSL_Crlpath: 
+           Retrieved_Gtid_Set: 33f898f2-eb18-11f1-b4d6-fe88f7d29c78:14
+            Executed_Gtid_Set: 33f85d01-eb18-11f1-b808-b273c1e2d48d:1-5,
+33f898f2-eb18-11f1-b4d6-fe88f7d29c78:1-14
+                Auto_Position: 1
+         Replicate_Rewrite_DB: 
+                 Channel_Name: 
+           Source_TLS_Version: 
+       Source_public_key_path: 
+        Get_Source_public_key: 0
+            Network_Namespace: 
+DATA ON SOURCE:
++----+---------------------------------------+
+| id | message                               |
++----+---------------------------------------+
+|  2 | Written while replication was stopped |
+|  3 | Replication works after restart       |
++----+---------------------------------------+
++-------------------------------------------+
+| @@GLOBAL.gtid_executed                    |
++-------------------------------------------+
+| 33f898f2-eb18-11f1-b4d6-fe88f7d29c78:1-14 |
++-------------------------------------------+
+DATA ON REPLICA:
++----+---------------------------------------+
+| id | message                               |
++----+---------------------------------------+
+|  2 | Written while replication was stopped |
+|  3 | Replication works after restart       |
++----+---------------------------------------+
++-------------------------------------------------------------------------------------+
+| @@GLOBAL.gtid_executed                                                              |
++-------------------------------------------------------------------------------------+
+| 33f85d01-eb18-11f1-b808-b273c1e2d48d:1-5,
+33f898f2-eb18-11f1-b4d6-fe88f7d29c78:1-14 |
++-------------------------------------------------------------------------------------+
+RESULT=PASS
+EXIT_CODE=0

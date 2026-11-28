@@ -1,0 +1,8 @@
+2026-11-28 13:18:46.036875+03:00
+bash syntax: exit=0
+
+compose configuration: exit=0
+
+
+Compose structure: PASS (2 services, 2 volumes, no published ports)
+File whitespace: PASS

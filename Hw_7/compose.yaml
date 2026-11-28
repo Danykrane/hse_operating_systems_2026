@@ -1,0 +1,29 @@
+name: hw71
+
+x-mysql: &mysql
+  image: mysql:8.4
+  environment:
+    MYSQL_ROOT_PASSWORD: hw71_root_demo
+  healthcheck:
+    test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_ROOT_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -uroot -Nse 'SELECT 1' | grep -qx 1"]
+    interval: 3s
+    timeout: 5s
+    retries: 60
+    start_period: 30s
+
+services:
+  source:
+    <<: *mysql
+    volumes:
+      - source-data:/var/lib/mysql
+      - ./config/source.cnf:/etc/mysql/conf.d/replication.cnf:ro
+      - ./sql/source-init.sql:/docker-entrypoint-initdb.d/01-replication.sql:ro
+  replica:
+    <<: *mysql
+    volumes:
+      - replica-data:/var/lib/mysql
+      - ./config/replica.cnf:/etc/mysql/conf.d/replication.cnf:ro
+
+volumes:
+  source-data:
+  replica-data:

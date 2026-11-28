@@ -1,0 +1,14 @@
+[mysqld]
+server-id=2
+log-bin=mysql-bin
+binlog-format=ROW
+gtid-mode=ON
+enforce-gtid-consistency=ON
+log-replica-updates=ON
+relay-log=relay-bin
+relay-log-recovery=ON
+read-only=ON
+# setup.sh enables and persists super_read_only after Docker initialization.
+sync-binlog=1
+innodb-flush-log-at-trx-commit=1
+binlog-expire-logs-seconds=604800
