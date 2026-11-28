@@ -1,0 +1,314 @@
+Homework 5.1 — 2026-11-28 12:57:33 MSK
+Client:
+ Version:           29.8.2
+ API version:       1.56
+ Go version:        go1.26.8
+ Git commit:        7fc2dff
+ Built:             Sun Oct 11 12:42:20 2026
+ OS/Arch:           darwin/arm64
+ Context:           orbstack
+
+Server: Docker Engine - Community
+ Engine:
+  Version:          29.8.2
+  API version:      1.56 (minimum version 1.40)
+  Go version:       go1.26.8
+  Git commit:       8af9fe3
+  Built:            Wed Sep 30 19:32:49 2026
+  OS/Arch:          linux/arm64
+  Experimental:     true
+ containerd:
+  Version:          v2.3.6
+  GitCommit:        ee2735368117d2eb259779949d5e75cdafec9761
+ runc:
+  Version:          1.5.2
+  GitCommit:        29dd3dc2b13b4123162e5fe132504bb4b15569f1
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Docker Compose version v5.5.0
+ Image nginx:1.28-alpine Pulling 
+ 40b38cc61f0e Pulling fs layer 0B
+ 3d2c901b120a Pulling fs layer 0B
+ d8ad8cd72600 Pulling fs layer 0B
+ 0190f85b6566 Pulling fs layer 0B
+ 0c9e85b345e6 Pulling fs layer 0B
+ 004928619bd7 Pulling fs layer 0B
+ 39ba19c6a1e3 Pulling fs layer 0B
+ 04e73639757d Pulling fs layer 0B
+ 4f217a5abd74 Download complete 0B
+ 0c9e85b345e6 Download complete 0B
+ 3d2c901b120a Download complete 0B
+ 914200c2c889 Download complete 0B
+ 40b38cc61f0e Downloading 1.049MB
+ 40b38cc61f0e Downloading 1.049MB
+ 40b38cc61f0e Downloading 1.049MB
+ 40b38cc61f0e Downloading 1.049MB
+ 40b38cc61f0e Downloading 1.049MB
+ 40b38cc61f0e Downloading 2.097MB
+ d8ad8cd72600 Downloading 1.049MB
+ 40b38cc61f0e Downloading 2.097MB
+ d8ad8cd72600 Downloading 1.049MB
+ 40b38cc61f0e Downloading 2.097MB
+ d8ad8cd72600 Downloading 1.049MB
+ 40b38cc61f0e Downloading 2.097MB
+ d8ad8cd72600 Downloading 1.049MB
+ 40b38cc61f0e Downloading 2.097MB
+ d8ad8cd72600 Downloading 2.097MB
+ 40b38cc61f0e Downloading 3.146MB
+ 40b38cc61f0e Downloading 3.146MB
+ d8ad8cd72600 Downloading 2.097MB
+ d8ad8cd72600 Downloading 3.146MB
+ 40b38cc61f0e Downloading 3.146MB
+ 40b38cc61f0e Downloading 3.146MB
+ d8ad8cd72600 Downloading 3.146MB
+ 40b38cc61f0e Downloading 3.146MB
+ d8ad8cd72600 Downloading 3.146MB
+ d8ad8cd72600 Downloading 3.146MB
+ 40b38cc61f0e Downloading 4.194MB
+ 40b38cc61f0e Downloading 4.194MB
+ d8ad8cd72600 Downloading 3.146MB
+ d8ad8cd72600 Downloading 3.146MB
+ 40b38cc61f0e Downloading 4.194MB
+ 40b38cc61f0e Downloading 5.243MB
+ d8ad8cd72600 Downloading 3.146MB
+ d8ad8cd72600 Downloading 3.146MB
+ 40b38cc61f0e Downloading 5.243MB
+ d8ad8cd72600 Downloading 3.146MB
+ 40b38cc61f0e Downloading 5.243MB
+ 40b38cc61f0e Downloading 6.291MB
+ d8ad8cd72600 Downloading 3.146MB
+ 0190f85b6566 Downloading 1.049MB
+ d8ad8cd72600 Downloading 3.146MB
+ 0190f85b6566 Downloading 1.049MB
+ 40b38cc61f0e Downloading 6.291MB
+ 0190f85b6566 Downloading 1.049MB
+ 40b38cc61f0e Downloading 6.291MB
+ d8ad8cd72600 Download complete 0B
+ 0190f85b6566 Downloading 1.049MB
+ 40b38cc61f0e Downloading 6.291MB
+ d8ad8cd72600 Pull complete 0B
+ 40b38cc61f0e Downloading 7.34MB
+ 0190f85b6566 Downloading 1.854MB
+ 40b38cc61f0e Downloading 7.34MB
+ 0190f85b6566 Download complete 0B
+ 004928619bd7 Download complete 0B
+ 0c9e85b345e6 Pull complete 0B
+ 3d2c901b120a Pull complete 0B
+ 0190f85b6566 Pull complete 0B
+ 40b38cc61f0e Downloading 8.389MB
+ 40b38cc61f0e Downloading 8.389MB
+ 40b38cc61f0e Downloading 8.389MB
+ 04e73639757d Download complete 0B
+ 40b38cc61f0e Downloading 8.389MB
+ 39ba19c6a1e3 Download complete 0B
+ 004928619bd7 Extracting 1B
+ 39ba19c6a1e3 Pull complete 0B
+ 40b38cc61f0e Downloading 8.389MB
+ 004928619bd7 Pull complete 0B
+ 04e73639757d Pull complete 0B
+ 40b38cc61f0e Downloading 8.389MB
+ 40b38cc61f0e Downloading 8.389MB
+ 40b38cc61f0e Downloading 8.389MB
+ 40b38cc61f0e Downloading 8.389MB
+ 40b38cc61f0e Downloading 9.437MB
+ 40b38cc61f0e Downloading 9.437MB
+ 40b38cc61f0e Downloading 10.49MB
+ 40b38cc61f0e Downloading 10.49MB
+ 40b38cc61f0e Downloading 10.49MB
+ 40b38cc61f0e Downloading 11.53MB
+ 40b38cc61f0e Downloading 12.58MB
+ 40b38cc61f0e Downloading 12.58MB
+ 40b38cc61f0e Downloading 12.58MB
+ 40b38cc61f0e Downloading 12.58MB
+ 40b38cc61f0e Downloading 12.58MB
+ 40b38cc61f0e Downloading 12.58MB
+ 40b38cc61f0e Downloading 13.63MB
+ 40b38cc61f0e Downloading 13.63MB
+ 40b38cc61f0e Downloading 13.63MB
+ 40b38cc61f0e Downloading 14.68MB
+ 40b38cc61f0e Downloading 14.68MB
+ 40b38cc61f0e Downloading 14.68MB
+ 40b38cc61f0e Downloading 14.68MB
+ 40b38cc61f0e Downloading 15.73MB
+ 40b38cc61f0e Downloading 15.73MB
+ 40b38cc61f0e Downloading 15.73MB
+ 40b38cc61f0e Downloading 16.78MB
+ 40b38cc61f0e Downloading 16.78MB
+ 40b38cc61f0e Downloading 17.83MB
+ 40b38cc61f0e Downloading 17.83MB
+ 40b38cc61f0e Downloading 17.83MB
+ 40b38cc61f0e Downloading 17.83MB
+ 40b38cc61f0e Downloading 17.83MB
+ 40b38cc61f0e Downloading 18.87MB
+ 40b38cc61f0e Downloading 18.87MB
+ 40b38cc61f0e Downloading 18.87MB
+ 40b38cc61f0e Download complete 0B
+ 40b38cc61f0e Extracting 1B
+ 40b38cc61f0e Extracting 1B
+ 40b38cc61f0e Pull complete 0B
+ Image nginx:1.28-alpine Pulled 
+ Image hw51-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 610B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 149B done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.13-alpine
+#3 DONE 2.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 58B done
+#4 DONE 0.0s
+
+#5 [1/3] FROM docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+#5 resolve docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e 0.0s done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 861B done
+#6 DONE 0.1s
+
+#5 [1/3] FROM docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+#5 DONE 0.2s
+
+#5 [1/3] FROM docker.io/library/python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+#5 sha256:7a32d6e52bdaf13600d48e313376cb6953ccec06384bfc6273ad110140021204 0B / 250B 0.2s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 0B / 12.77MB 0.2s
+#5 sha256:b90627b8f4292fd3cb63f0f27f0b11c37f04ba88ef3b78d4948ea0ace18c85e9 0B / 4.19MB 0.2s
+#5 sha256:20e1bfd061fe5ccddbf42d2f68fc8f7f960c3cad9bda5066ef169ac147778a92 0B / 415.54kB 0.2s
+#5 sha256:7a32d6e52bdaf13600d48e313376cb6953ccec06384bfc6273ad110140021204 250B / 250B 0.3s done
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 1.05MB / 12.77MB 1.2s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 2.10MB / 12.77MB 1.8s
+#5 sha256:20e1bfd061fe5ccddbf42d2f68fc8f7f960c3cad9bda5066ef169ac147778a92 415.54kB / 415.54kB 1.7s done
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 3.15MB / 12.77MB 2.1s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 4.19MB / 12.77MB 2.3s
+#5 sha256:b90627b8f4292fd3cb63f0f27f0b11c37f04ba88ef3b78d4948ea0ace18c85e9 1.05MB / 4.19MB 2.1s
+#5 sha256:b90627b8f4292fd3cb63f0f27f0b11c37f04ba88ef3b78d4948ea0ace18c85e9 3.15MB / 4.19MB 2.3s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 5.24MB / 12.77MB 2.6s
+#5 sha256:b90627b8f4292fd3cb63f0f27f0b11c37f04ba88ef3b78d4948ea0ace18c85e9 4.19MB / 4.19MB 2.6s done
+#5 extracting sha256:b90627b8f4292fd3cb63f0f27f0b11c37f04ba88ef3b78d4948ea0ace18c85e9
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 6.29MB / 12.77MB 2.7s
+#5 extracting sha256:b90627b8f4292fd3cb63f0f27f0b11c37f04ba88ef3b78d4948ea0ace18c85e9 0.1s done
+#5 extracting sha256:20e1bfd061fe5ccddbf42d2f68fc8f7f960c3cad9bda5066ef169ac147778a92 0.1s done
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 7.34MB / 12.77MB 3.0s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 8.39MB / 12.77MB 3.6s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 9.44MB / 12.77MB 3.9s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 10.49MB / 12.77MB 4.7s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 11.53MB / 12.77MB 4.8s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 12.58MB / 12.77MB 5.1s
+#5 sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 12.77MB / 12.77MB 6.0s done
+#5 extracting sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d
+#5 extracting sha256:7555782f800dafbb2acfb199b71fcc01e5178eb233aaad8c039318bbeba1c25d 0.2s done
+#5 extracting sha256:7a32d6e52bdaf13600d48e313376cb6953ccec06384bfc6273ad110140021204
+#5 extracting sha256:7a32d6e52bdaf13600d48e313376cb6953ccec06384bfc6273ad110140021204 0.0s done
+#5 DONE 6.5s
+
+#7 [2/3] WORKDIR /app
+#7 DONE 0.2s
+
+#8 [3/3] COPY server.py .
+#8 DONE 0.1s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 0.2s done
+#9 exporting manifest sha256:ebe1d60b8c82366971d135c62217c4a2d992d771fa69f7ab1fd67e20235f59ae
+#9 exporting manifest sha256:ebe1d60b8c82366971d135c62217c4a2d992d771fa69f7ab1fd67e20235f59ae 0.0s done
+#9 exporting config sha256:788bf7d725fc91324c64564571039aa5f23b051561a104314d20dca4e7e30a8d 0.0s done
+#9 exporting attestation manifest sha256:2ee9b95a1046dca421e7bba7dc188924c4d5938380cdda7eb4876feb8e77f410 0.0s done
+#9 exporting manifest list sha256:ac2f467c8ce914f6b26ecb73979d6e326d20db1961b952be951fed666213173b 0.0s done
+#9 naming to docker.io/library/hw51-app:latest done
+#9 unpacking to docker.io/library/hw51-app:latest
+#9 unpacking to docker.io/library/hw51-app:latest 0.4s done
+#9 DONE 0.7s
+
+#10 resolving provenance for metadata file
+#10 DONE 0.0s
+ Image hw51-app Built 
+ Network hw51_default Creating 
+ Network hw51_default Creating 
+ Network hw51_default Created 
+ Network hw51_default Created 
+ Container hw51-app-1 Creating 
+ Container hw51-app-1 Created 
+ Container hw51-nginx-1 Creating 
+ Container hw51-nginx-1 Created 
+ Container hw51-app-1 Starting 
+ Container hw51-app-1 Started 
+ Container hw51-app-1 Waiting 
+ Container hw51-app-1 Healthy 
+ Container hw51-nginx-1 Starting 
+ Container hw51-nginx-1 Started 
+ Container hw51-app-1 Waiting 
+ Container hw51-nginx-1 Waiting 
+ Container hw51-app-1 Healthy 
+ Container hw51-nginx-1 Healthy 
+NAME           IMAGE               COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+hw51-app-1     hw51-app            "python -u server.py"    app       7 seconds ago   Up 7 seconds (healthy)   8000/tcp
+hw51-nginx-1   nginx:1.28-alpine   "/docker-entrypoint.…"   nginx     7 seconds ago   Up 3 seconds (healthy)   127.0.0.1:8080->80/tcp
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+HTTP/1.1 200 OK
+Server: nginx/1.28.3
+Date: Sat, 28 Nov 2026 09:58:02 GMT
+Content-Type: text/plain; charset=utf-8
+Content-Length: 13
+Connection: keep-alive
+X-App: hw51-python
+
+Hello World!
+CHECK nginx_to_app=PASS
+CHECK health_and_404=PASS
+ Image alpine:3.22 Pulling 
+ fea5b91588ca Pulling fs layer 0B
+ 95d2a6fd92cc Download complete 0B
+ fea5b91588ca Downloading 1.049MB
+ fea5b91588ca Downloading 1.049MB
+ fea5b91588ca Downloading 1.049MB
+ fea5b91588ca Downloading 1.049MB
+ fea5b91588ca Downloading 2.097MB
+ fea5b91588ca Downloading 3.146MB
+ 4e709acd85f9 Download complete 0B
+ fea5b91588ca Downloading 3.146MB
+ fea5b91588ca Downloading 3.408MB
+ fea5b91588ca Download complete 0B
+ fea5b91588ca Pull complete 0B
+ Image alpine:3.22 Pulled 
+ Container hw51-volume-demo-run-9e74e887ba75 Creating 
+ Container hw51-volume-demo-run-9e74e887ba75 Created 
+Hello from a container!
+CHECK container_file_on_host=PASS
+Hello from a container!
+CHECK file_survives_container_removal=PASS
+app-1  | Listening on 0.0.0.0:8000
+app-1  | 127.0.0.1 - - [28/Nov/2026 09:57:58] "GET /health HTTP/1.1" 200 -
+app-1  | 127.0.0.1 - - [28/Nov/2026 09:58:01] "GET /health HTTP/1.1" 200 -
+app-1  | 192.168.107.3 - - [28/Nov/2026 09:58:02] "GET /health HTTP/1.0" 200 -
+app-1  | 192.168.107.3 - - [28/Nov/2026 09:58:02] "GET / HTTP/1.0" 200 -
+app-1  | 192.168.107.3 - - [28/Nov/2026 09:58:02] "GET /health HTTP/1.0" 200 -
+app-1  | 192.168.107.3 - - [28/Nov/2026 09:58:02] code 404, message Not Found
+app-1  | 192.168.107.3 - - [28/Nov/2026 09:58:02] "GET /missing HTTP/1.0" 404 -
+app-1  | 127.0.0.1 - - [28/Nov/2026 09:58:05] "GET /health HTTP/1.1" 200 -
+app-1  | 192.168.107.3 - - [28/Nov/2026 09:58:05] "GET /health HTTP/1.0" 200 -
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 20
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 21
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 22
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 23
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 24
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 25
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 26
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 27
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 28
+nginx-1  | 2026/11/28 09:57:59 [notice] 1#1: start worker process 29
+nginx-1  | 127.0.0.1 - - [28/Nov/2026:09:58:02 +0000] "GET /health HTTP/1.1" 200 3 "-" "Wget" "-"
+nginx-1  | 192.168.107.1 - - [28/Nov/2026:09:58:02 +0000] "GET / HTTP/1.1" 200 13 "-" "curl/8.7.1" "-"
+nginx-1  | 192.168.107.1 - - [28/Nov/2026:09:58:02 +0000] "GET /health HTTP/1.1" 200 3 "-" "curl/8.7.1" "-"
+nginx-1  | 192.168.107.1 - - [28/Nov/2026:09:58:02 +0000] "GET /missing HTTP/1.1" 404 330 "-" "curl/8.7.1" "-"
+nginx-1  | 127.0.0.1 - - [28/Nov/2026:09:58:05 +0000] "GET /health HTTP/1.1" 200 3 "-" "Wget" "-"
+RESULT=PASS
+Open: http://127.0.0.1:8080
+EXIT_CODE=0

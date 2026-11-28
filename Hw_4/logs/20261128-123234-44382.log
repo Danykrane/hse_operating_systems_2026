@@ -90,3 +90,234 @@ degraded=0
 sync_action=idle
 CHECK initial_healthy=PASS
 Enter - next stage (Ctrl+C - cleanup and exit): 
+=== 2. ext4, text and binary data ===
+
+$ mkfs.ext4 -L HW41_RAID1 /dev/md/hw41.6gQaMtGW
+mke2fs 1.47.0 (5-Feb-2023)
+Discarding device blocks:     0/65280           done                            
+Creating filesystem with 65280 4k blocks and 65280 inodes
+Filesystem UUID: 2cfabb5c-7257-4af0-b3a0-72b3ce5a7964
+Superblock backups stored on blocks: 
+	32768
+
+Allocating group tables: 0/2   done                            
+Writing inode tables: 0/2   done                            
+Creating journal (4096 blocks): done
+Writing superblocks and filesystem accounting information: 0/2   done
+
+
+$ mount /dev/md/hw41.6gQaMtGW /var/tmp/hw41.6gQaMtGW/mnt
+
+$ dd if=/dev/urandom of=/var/tmp/hw41.6gQaMtGW/mnt/payload.bin bs=1M count=8 conv=fsync status=none
+
+$ cat /var/tmp/hw41.6gQaMtGW/SHA256SUMS
+5f6d23036db23e8005746e55218b7ec83df683fb8dabdf51030bf13fc2ec8738  hello.txt
+fa3d198b80cc65d38ea4f6c7309cc4934f2766483ef6ed3b7b6b5615fa0b836c  payload.bin
+
+$ od -Ax -tx1 -N64 /var/tmp/hw41.6gQaMtGW/mnt/payload.bin
+000000 46 0a 9c 2d 4b 05 e8 ce 0b 89 ab ce f9 4a 9d fb
+000010 9e f0 c9 de 36 71 74 5d 13 4f c1 e5 c3 cb d2 ff
+000020 8c d2 cc c9 a8 de 87 5e ce e1 58 64 f5 7c 23 6f
+000030 f2 3d 7b 87 fd c0 df f7 45 80 89 93 e5 9e 7f e4
+000040
+
+$ findmnt /var/tmp/hw41.6gQaMtGW/mnt
+TARGET                     SOURCE     FSTYPE OPTIONS
+/var/tmp/hw41.6gQaMtGW/mnt /dev/md127 ext4   rw,relatime
+
+$ sync
+
+$ umount /var/tmp/hw41.6gQaMtGW/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.6gQaMtGW
+
+$ mount /dev/md/hw41.6gQaMtGW /var/tmp/hw41.6gQaMtGW/mnt
+
+$ sha256sum --check /var/tmp/hw41.6gQaMtGW/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+CHECK baseline_data=PASS
+Enter - next stage (Ctrl+C - cleanup and exit): 
+=== 3. Simulated failure of disk2 ===
+
+$ mdadm /dev/md/hw41.6gQaMtGW --fail /dev/loop1
+mdadm: set /dev/loop1 faulty in /dev/md/hw41.6gQaMtGW
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop1[1](F) loop0[0]
+      261120 blocks super 1.2 [2/1] [U_]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.6gQaMtGW
+/dev/md/hw41.6gQaMtGW:
+           Version : 1.2
+     Creation Time : Sat Nov 28 12:32:34 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 12:43:32 2026
+             State : clean, degraded 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 1
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.6gQaMtGW  (local to host lima-hw2)
+              UUID : dee9a3cd:65a36d04:e923a7bd:6847f014
+            Events : 18
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      faulty   /dev/loop1
+degraded=1
+sync_action=recover
+
+$ sync
+
+$ umount /var/tmp/hw41.6gQaMtGW/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.6gQaMtGW
+
+$ mount /dev/md/hw41.6gQaMtGW /var/tmp/hw41.6gQaMtGW/mnt
+
+$ sha256sum --check /var/tmp/hw41.6gQaMtGW/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+
+$ sync
+
+$ umount /var/tmp/hw41.6gQaMtGW/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.6gQaMtGW
+
+$ mount /dev/md/hw41.6gQaMtGW /var/tmp/hw41.6gQaMtGW/mnt
+
+$ sha256sum --check /var/tmp/hw41.6gQaMtGW/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+during-failure.txt: OK
+CHECK degraded_read_write=PASS
+Enter - next stage (Ctrl+C - cleanup and exit): 
+=== 4. Remove failed member, add a NEW disk ===
+
+$ mdadm /dev/md/hw41.6gQaMtGW --remove /dev/loop1
+mdadm: hot removed /dev/loop1 from /dev/md/hw41.6gQaMtGW
+
+$ mdadm /dev/md/hw41.6gQaMtGW --add /dev/loop2
+mdadm: added /dev/loop2
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop2[2](S) loop0[0]
+      261120 blocks super 1.2 [2/1] [U_]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.6gQaMtGW
+/dev/md/hw41.6gQaMtGW:
+           Version : 1.2
+     Creation Time : Sat Nov 28 12:32:34 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 12:43:34 2026
+             State : clean, degraded 
+    Active Devices : 1
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 1
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.6gQaMtGW  (local to host lima-hw2)
+              UUID : dee9a3cd:65a36d04:e923a7bd:6847f014
+            Events : 23
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       -       0        0        1      removed
+
+       2       7        2        -      spare   /dev/loop2
+degraded=1
+sync_action=recover
+
+
+$ sync
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop2[2] loop0[0]
+      261120 blocks super 1.2 [2/2] [UU]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.6gQaMtGW
+/dev/md/hw41.6gQaMtGW:
+           Version : 1.2
+     Creation Time : Sat Nov 28 12:32:34 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 12:43:59 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.6gQaMtGW  (local to host lima-hw2)
+              UUID : dee9a3cd:65a36d04:e923a7bd:6847f014
+            Events : 45
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       2       7        2        1      active sync   /dev/loop2
+degraded=0
+sync_action=idle
+CHECK replacement_members=PASS
+Enter - next stage (Ctrl+C - cleanup and exit): === 5. Check all files after rebuild ===
+
+$ sync
+
+$ umount /var/tmp/hw41.6gQaMtGW/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.6gQaMtGW
+
+$ mount /dev/md/hw41.6gQaMtGW /var/tmp/hw41.6gQaMtGW/mnt
+
+$ sha256sum --check /var/tmp/hw41.6gQaMtGW/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+during-failure.txt: OK
+
+$ cat /var/tmp/hw41.6gQaMtGW/mnt/during-failure.txt
+This file was written while one disk was failed.
+
+$ df -h /var/tmp/hw41.6gQaMtGW/mnt
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/md127      223M  8.1M  197M   4% /var/tmp/hw41.6gQaMtGW/mnt
+CHECK restored_data=PASS
+RESULT=PASS: healthy -> degraded -> new member -> healthy; all SHA-256 checks passed.
+Final Enter releases the temporary array and files. The host log is retained.
+Enter - next stage (Ctrl+C - cleanup and exit): ^[[A^[[B
+--- Cleanup: only resources allocated by this run ---
+mdadm: stopped /dev/md/hw41.6gQaMtGW
+EXIT_CODE=0
