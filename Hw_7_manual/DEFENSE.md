@@ -295,6 +295,73 @@ SHOW BINLOG EVENTS IN 'mysql-bin.000003';
 
 Выйти из консоли: `exit`.
 
+## Вариант: подключение по IP-адресу вместо docker exec
+
+`docker compose exec` запускает клиент `mysql` внутри контейнера. Можно иначе: запустить клиент на самом Mac
+и подключиться к серверу по сети, по IP и порту. Клиент установлен через `brew install mysql-client`.
+
+### Клиент на Mac → сервер по IP и порту
+
+Контейнеры пробрасывают порты на Mac: source — `127.0.0.1:3307`, replica — `127.0.0.1:3308`.
+
+В каждой вкладке Terminal сначала добавить клиент в `PATH` (он установлен в отдельную папку):
+
+```bash
+export PATH="/opt/homebrew/opt/mysql-client/bin:$PATH"
+```
+
+Вкладка source:
+
+```bash
+mysql -h 127.0.0.1 -P 3307 -uroot -proot --get-server-public-key --prompt="source> "
+```
+
+Вкладка replica:
+
+```bash
+mysql -h 127.0.0.1 -P 3308 -uroot -proot --get-server-public-key --prompt="replica> "
+```
+
+| Часть команды | Что значит |
+|---|---|
+| `-h 127.0.0.1` | IP-адрес сервера (Mac, порт проброшен в контейнер) |
+| `-P 3307` / `-P 3308` | порт: 3307 — source, 3308 — replica |
+| `-uroot -proot` | пользователь и пароль |
+| `--get-server-public-key` | без SSL разрешает клиенту запросить RSA-ключ сервера для передачи пароля. То же, что `GET_SOURCE_PUBLIC_KEY=1` у replica и `allowPublicKeyRetrieval` в DBeaver |
+
+Как показать, что подключение сетевое:
+
+```sql
+SELECT @@server_id, USER();
+```
+
+`USER()` вернет `root@192.168.147.1`: сервер видит клиента как подключение по сети с IP шлюза Docker.
+Все остальные SQL-команды такие же, как в основном сценарии.
+
+### Replica → source по IP вместо имени
+
+В `CHANGE REPLICATION SOURCE` вместо имени контейнера `source` можно указать его IP во внутренней сети Docker.
+Узнать IP (в Terminal на Mac):
+
+```bash
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' hw7m-source-1
+```
+
+Вывод, например, `192.168.147.2`. Тогда на replica:
+
+```sql
+CHANGE REPLICATION SOURCE TO SOURCE_HOST='192.168.147.2', SOURCE_PORT=3306, SOURCE_USER='repl', SOURCE_PASSWORD='repl', SOURCE_AUTO_POSITION=1, GET_SOURCE_PUBLIC_KEY=1;
+```
+
+Порт здесь `3306`: replica обращается к source внутри сети Docker, а не через проброшенный порт Mac.
+
+### Ограничения
+
+- После `./start.sh` сеть Docker создается заново, и IP контейнеров может поменяться. Узнавать IP командой выше перед `CHANGE REPLICATION SOURCE`.
+  Имя `source` от этого не зависит, поэтому в основном сценарии используется оно.
+- С Mac напрямую на IP контейнера (`192.168.147.2`) подключиться нельзя. С Mac подключаться через `127.0.0.1:3307` и `127.0.0.1:3308`.
+- Первое подключение после перезапуска сервера без `--get-server-public-key` может упасть с ошибкой авторизации, поэтому флаг указывать всегда.
+
 ## 3. DBeaver
 
 Серверы проброшены на Mac: source — `localhost:3307`, replica — `localhost:3308`.
