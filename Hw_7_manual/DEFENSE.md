@@ -19,7 +19,7 @@ docker compose exec source mysql -uroot -proot --prompt="source> "
 docker compose exec replica mysql -uroot -proot --prompt="replica> "
 ```
 
-| Где | Что ввести |
+| Где | Команда |
 |---|---|
 | Terminal | `cat config/source.cnf config/replica.cnf` |
 | source | `CREATE USER 'repl'@'%' IDENTIFIED BY 'repl';` `GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';` |
@@ -33,7 +33,15 @@ docker compose exec replica mysql -uroot -proot --prompt="replica> "
 | replica | `SELECT * FROM hw7.students;` `START REPLICA;` `SELECT * FROM hw7.students;` |
 | DBeaver | обновить таблицу `students` на обоих подключениях (F5) |
 
-Если времени мало, DBeaver можно пропустить: все уже видно в консоли.
+
+
+
+
+
+
+
+
+
 
 ## 0. Что в папке
 
