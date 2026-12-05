@@ -19,19 +19,19 @@ docker compose exec source mysql -uroot -proot --prompt="source> "
 docker compose exec replica mysql -uroot -proot --prompt="replica> "
 ```
 
-| Время | Где | Что ввести | Что сказать |
-|---|---|---|---|
-| 0:00 | Terminal | `cat config/source.cnf config/replica.cnf` | разные server-id, binlog, GTID включен. Скрипт только поднял два пустых сервера |
-| 0:40 | source | `CREATE USER 'repl'@'%' IDENTIFIED BY 'repl';` `GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';` | пользователь, которому разрешено только читать binlog |
-| 1:10 | replica | `CHANGE REPLICATION SOURCE TO SOURCE_HOST='source', SOURCE_USER='repl', SOURCE_PASSWORD='repl', SOURCE_AUTO_POSITION=1, GET_SOURCE_PUBLIC_KEY=1;` | `AUTO_POSITION=1` — это и есть GTID: файл и позицию не указываю |
-| 1:40 | replica | `START REPLICA;` `SHOW REPLICA STATUS\G` | IO и SQL `Yes`, ошибок нет, `Auto_Position: 1`, GTID source `1-7` |
-| 2:20 | replica | `SET GLOBAL super_read_only = ON;` | на slave нельзя писать напрямую |
-| 2:30 | source | `CREATE DATABASE hw7;` `CREATE TABLE hw7.students (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50));` `INSERT INTO hw7.students(name) VALUES ('Artem'),('Ivan');` | |
-| 3:00 | replica | `SELECT * FROM hw7.students;` `SELECT @@GLOBAL.gtid_executed;` | данные приехали, GTID те же, что на source |
-| 3:20 | replica | `INSERT INTO hw7.students(name) VALUES ('hack');` | ERROR 1290 — так и задумано |
-| 3:40 | replica, потом source | `STOP REPLICA;`, на source: `INSERT INTO hw7.students(name) VALUES ('Offline');` | replica остановлена, на source пишем дальше |
-| 4:10 | replica | `SELECT * FROM hw7.students;` `START REPLICA;` `SELECT * FROM hw7.students;` | сначала строки нет, после START она появилась: replica сама запросила недостающие GTID |
-| 4:40 | DBeaver | обновить таблицу `students` на обоих подключениях (F5) | на source и replica одинаковые данные |
+| Где | Что ввести |
+|---|---|
+| Terminal | `cat config/source.cnf config/replica.cnf` |
+| source | `CREATE USER 'repl'@'%' IDENTIFIED BY 'repl';` `GRANT REPLICATION SLAVE ON *.* TO 'repl'@'%';` |
+| replica | `CHANGE REPLICATION SOURCE TO SOURCE_HOST='source', SOURCE_USER='repl', SOURCE_PASSWORD='repl', SOURCE_AUTO_POSITION=1, GET_SOURCE_PUBLIC_KEY=1;` |
+| replica | `START REPLICA;` `SHOW REPLICA STATUS\G` |
+| replica | `SET GLOBAL super_read_only = ON;` |
+| source | `CREATE DATABASE hw7;` `CREATE TABLE hw7.students (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(50));` `INSERT INTO hw7.students(name) VALUES ('Artem'),('Ivan');` |
+| replica | `SELECT * FROM hw7.students;` `SELECT @@GLOBAL.gtid_executed;` |
+| replica | `INSERT INTO hw7.students(name) VALUES ('hack');` |
+| replica, потом source | `STOP REPLICA;`, на source: `INSERT INTO hw7.students(name) VALUES ('Offline');` |
+| replica | `SELECT * FROM hw7.students;` `START REPLICA;` `SELECT * FROM hw7.students;` |
+| DBeaver | обновить таблицу `students` на обоих подключениях (F5) |
 
 Если времени мало, DBeaver можно пропустить: все уже видно в консоли.
 
