@@ -1,0 +1,6 @@
+[mysqld]
+server-id = 2
+log-bin = mysql-bin
+relay-log = relay-bin
+gtid-mode = ON
+enforce-gtid-consistency = ON

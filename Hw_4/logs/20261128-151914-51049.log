@@ -1,0 +1,295 @@
+Interactive demonstration (terminal transcript saved by macOS script).
+VM=hw2; log=/Users/swetiliy/Documents/HSE/operating_systems_2026/hse_operating_systems_2026/Hw_4/logs/20261128-151914-51049.log
+limactl version 2.2.1
+[36mINFO[0m[0000] Using the existing instance `hw2`            
+[36mINFO[0m[0000] The instance `hw2` is already running. Run `limactl shell hw2` to open the shell. 
+=== 0. Environment ===
+
+$ date -Is
+2026-11-28T15:19:15+03:00
+
+$ uname -a
+Linux lima-hw2 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:39:52 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+$ mdadm --version
+mdadm - v4.3 - 2024-02-15 - Ubuntu 4.3-1ubuntu2.1
+
+$ df -h /var/tmp
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       8.7G  4.9G  3.8G  57% /
+Temporary files: /var/tmp/hw41.3FJJGD3U
+Three 256 MiB files; two members and one replacement. No physical disk arguments accepted.
+=== 1. Create RAID 1 ===
+
+$ truncate -s 256M /var/tmp/hw41.3FJJGD3U/disk1.img
+disk1.img -> /dev/loop0
+
+$ truncate -s 256M /var/tmp/hw41.3FJJGD3U/disk2.img
+disk2.img -> /dev/loop1
+
+$ truncate -s 256M /var/tmp/hw41.3FJJGD3U/disk3.img
+disk3.img -> /dev/loop2
+
+$ mdadm --create /dev/md/hw41.3FJJGD3U --metadata=1.2 --level=1 --raid-devices=2 --bitmap=none --run /dev/loop0 /dev/loop1
+mdadm: array /dev/md/hw41.3FJJGD3U started.
+
+$ udevadm settle
+
+$ sync
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop1[1] loop0[0]
+      261120 blocks super 1.2 [2/2] [UU]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.3FJJGD3U
+/dev/md/hw41.3FJJGD3U:
+           Version : 1.2
+     Creation Time : Sat Nov 28 15:19:15 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 15:19:16 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.3FJJGD3U  (local to host lima-hw2)
+              UUID : 12b248ab:f38cca8e:87c59e7d:e984b8ef
+            Events : 17
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      active sync   /dev/loop1
+degraded=0
+sync_action=idle
+CHECK initial_healthy=PASS
+Enter - next stage (Ctrl+C - cleanup and exit): 
+=== 2. ext4, text and binary data ===
+
+$ mkfs.ext4 -L HW41_RAID1 /dev/md/hw41.3FJJGD3U
+mke2fs 1.47.0 (5-Feb-2023)
+Discarding device blocks:     0/65280           done                            
+Creating filesystem with 65280 4k blocks and 65280 inodes
+Filesystem UUID: 1c56e2eb-e5ee-4a47-bc56-31ba8e6ba68d
+Superblock backups stored on blocks: 
+	32768
+
+Allocating group tables: 0/2   done                            
+Writing inode tables: 0/2   done                            
+Creating journal (4096 blocks): done
+Writing superblocks and filesystem accounting information: 0/2   done
+
+
+$ mount /dev/md/hw41.3FJJGD3U /var/tmp/hw41.3FJJGD3U/mnt
+
+$ dd if=/dev/urandom of=/var/tmp/hw41.3FJJGD3U/mnt/payload.bin bs=1M count=8 conv=fsync status=none
+
+$ cat /var/tmp/hw41.3FJJGD3U/SHA256SUMS
+5f6d23036db23e8005746e55218b7ec83df683fb8dabdf51030bf13fc2ec8738  hello.txt
+a0c490287229864c6ff88048e8c5d8f19cfc652d807fdc6da57cc802331dae29  payload.bin
+
+$ od -Ax -tx1 -N64 /var/tmp/hw41.3FJJGD3U/mnt/payload.bin
+000000 ce 5e 7e 1c 76 1f b2 04 75 70 22 91 45 53 0d aa
+000010 95 64 d8 42 83 d0 c4 39 12 9b f5 94 86 1a 6c 40
+000020 72 6e f7 9a c5 06 34 c5 a8 b2 11 b4 16 57 3b f5
+000030 4a 7c f8 4f ef e9 8a 53 83 68 c7 33 4f b4 25 17
+000040
+
+$ findmnt /var/tmp/hw41.3FJJGD3U/mnt
+TARGET                     SOURCE     FSTYPE OPTIONS
+/var/tmp/hw41.3FJJGD3U/mnt /dev/md127 ext4   rw,relatime
+
+$ sync
+
+$ umount /var/tmp/hw41.3FJJGD3U/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.3FJJGD3U
+
+$ mount /dev/md/hw41.3FJJGD3U /var/tmp/hw41.3FJJGD3U/mnt
+
+$ sha256sum --check /var/tmp/hw41.3FJJGD3U/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+CHECK baseline_data=PASS
+Enter - next stage (Ctrl+C - cleanup and exit): 
+=== 3. Simulated failure of disk2 ===
+
+$ mdadm /dev/md/hw41.3FJJGD3U --fail /dev/loop1
+mdadm: set /dev/loop1 faulty in /dev/md/hw41.3FJJGD3U
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop1[1](F) loop0[0]
+      261120 blocks super 1.2 [2/1] [U_]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.3FJJGD3U
+/dev/md/hw41.3FJJGD3U:
+           Version : 1.2
+     Creation Time : Sat Nov 28 15:19:15 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 15:20:15 2026
+             State : clean, degraded 
+    Active Devices : 1
+   Working Devices : 1
+    Failed Devices : 1
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.3FJJGD3U  (local to host lima-hw2)
+              UUID : 12b248ab:f38cca8e:87c59e7d:e984b8ef
+            Events : 18
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       1       7        1        1      faulty   /dev/loop1
+degraded=1
+sync_action=recover
+
+$ sync
+
+$ umount /var/tmp/hw41.3FJJGD3U/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.3FJJGD3U
+
+$ mount /dev/md/hw41.3FJJGD3U /var/tmp/hw41.3FJJGD3U/mnt
+
+$ sha256sum --check /var/tmp/hw41.3FJJGD3U/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+
+$ sync
+
+$ umount /var/tmp/hw41.3FJJGD3U/mnt
+
+$ blockdev --flushbufs /dev/md/hw41.3FJJGD3U
+
+$ mount /dev/md/hw41.3FJJGD3U /var/tmp/hw41.3FJJGD3U/mnt
+
+$ sha256sum --check /var/tmp/hw41.3FJJGD3U/SHA256SUMS
+hello.txt: OK
+payload.bin: OK
+during-failure.txt: OK
+CHECK degraded_read_write=PASS
+Enter - next stage (Ctrl+C - cleanup and exit): 
+=== 4. Remove failed member, add a NEW disk ===
+
+$ mdadm /dev/md/hw41.3FJJGD3U --remove /dev/loop1
+mdadm: hot removed /dev/loop1 from /dev/md/hw41.3FJJGD3U
+
+$ mdadm /dev/md/hw41.3FJJGD3U --add /dev/loop2
+mdadm: added /dev/loop2
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop2[2](S) loop0[0]
+      261120 blocks super 1.2 [2/1] [U_]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.3FJJGD3U
+/dev/md/hw41.3FJJGD3U:
+           Version : 1.2
+     Creation Time : Sat Nov 28 15:19:15 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 15:21:05 2026
+             State : clean, degraded 
+    Active Devices : 1
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 1
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.3FJJGD3U  (local to host lima-hw2)
+              UUID : 12b248ab:f38cca8e:87c59e7d:e984b8ef
+            Events : 27
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       -       0        0        1      removed
+
+       2       7        2        -      spare   /dev/loop2
+degraded=1
+sync_action=recover
+
+$ sync
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md127 : active raid1 loop2[2] loop0[0]
+      261120 blocks super 1.2 [2/2] [UU]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.3FJJGD3U
+/dev/md/hw41.3FJJGD3U:
+           Version : 1.2
+     Creation Time : Sat Nov 28 15:19:15 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 15:21:31 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.3FJJGD3U  (local to host lima-hw2)
+              UUID : 12b248ab:f38cca8e:87c59e7d:e984b8ef
+            Events : 45
+
+    Number   Major   Minor   RaidDevice State
+       0       7        0        0      active sync   /dev/loop0
+       2       7        2        1      active sync   /dev/loop2
+degraded=0
+sync_action=idle
+CHECK replacement_members=PASS
+Enter - next stage (Ctrl+C - cleanup and exit): 

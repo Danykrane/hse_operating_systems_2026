@@ -1,0 +1,96 @@
+VM=hw2; log=/Users/swetiliy/Documents/HSE/operating_systems_2026/hse_operating_systems_2026/Hw_4/logs/20261128-154239-51693.log
+limactl version 2.2.1
+time="2026-11-28T15:42:39+03:00" level=info msg="Using the existing instance `hw2`"
+time="2026-11-28T15:42:39+03:00" level=info msg="The instance `hw2` is already running. Run `limactl shell hw2` to open the shell."
+=== 0. Environment ===
+
+$ date -Is
+2026-11-28T15:42:39+03:00
+
+$ uname -a
+Linux lima-hw2 6.8.0-147-generic #147-Ubuntu SMP PREEMPT_DYNAMIC Thu Sep 24 11:39:52 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+
+$ cat /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+
+$ mdadm --version
+mdadm - v4.3 - 2024-02-15 - Ubuntu 4.3-1ubuntu2.1
+
+$ df -h /var/tmp
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda1       8.7G  5.3G  3.5G  61% /
+Temporary files: /var/tmp/hw41.6s5G0HK9
+Three 256 MiB files; two members and one replacement. No physical disk arguments accepted.
+=== 1. Create RAID 1 ===
+
+$ truncate -s 256M /var/tmp/hw41.6s5G0HK9/disk1.img
+disk1.img -> /dev/loop3
+
+$ truncate -s 256M /var/tmp/hw41.6s5G0HK9/disk2.img
+disk2.img -> /dev/loop4
+
+$ truncate -s 256M /var/tmp/hw41.6s5G0HK9/disk3.img
+disk3.img -> /dev/loop5
+
+$ mdadm --create /dev/md/hw41.6s5G0HK9 --metadata=1.2 --level=1 --raid-devices=2 --bitmap=none --run /dev/loop3 /dev/loop4
+mdadm: array /dev/md/hw41.6s5G0HK9 started.
+
+$ udevadm settle
+
+$ sync
+
+$ cat /proc/mdstat
+Personalities : [raid0] [raid1] [raid6] [raid5] [raid4] [raid10] 
+md126 : active raid1 loop4[1] loop3[0]
+      261120 blocks super 1.2 [2/2] [UU]
+      
+md127 : active raid1 loop2[2] loop0[0]
+      261120 blocks super 1.2 [2/2] [UU]
+      
+unused devices: <none>
+
+$ mdadm --detail /dev/md/hw41.6s5G0HK9
+/dev/md/hw41.6s5G0HK9:
+           Version : 1.2
+     Creation Time : Sat Nov 28 15:42:39 2026
+        Raid Level : raid1
+        Array Size : 261120 (255.00 MiB 267.39 MB)
+     Used Dev Size : 261120 (255.00 MiB 267.39 MB)
+      Raid Devices : 2
+     Total Devices : 2
+       Persistence : Superblock is persistent
+
+       Update Time : Sat Nov 28 15:42:41 2026
+             State : clean 
+    Active Devices : 2
+   Working Devices : 2
+    Failed Devices : 0
+     Spare Devices : 0
+
+Consistency Policy : resync
+
+              Name : lima-hw2:hw41.6s5G0HK9  (local to host lima-hw2)
+              UUID : cbb06530:7b3ea0dd:95030202:51b4cb4b
+            Events : 17
+
+    Number   Major   Minor   RaidDevice State
+       0       7        3        0      active sync   /dev/loop3
+       1       7        4        1      active sync   /dev/loop4
+degraded=0
+sync_action=idle
+CHECK initial_healthy=PASS
+Only RAID creation completed. No filesystem, data, failure or replacement performed.
+Next, inside Ubuntu: sudo -i; source /run/hw41-manual.env
+SETUP=PASS: array retained for manual work; variables in /run/hw41-manual.env

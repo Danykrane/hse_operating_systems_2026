@@ -9,8 +9,9 @@ for arg in "$@"; do
   case "$arg" in
     --interactive) MODE='' ;;
     --auto) MODE=--auto ;;
+    --setup-only) MODE=--setup-only ;;
     --new-vm) VM=hw4; NEW=1 ;;
-    --help|-h) echo 'bash scripts/run-mac.sh [--auto|--interactive] [--new-vm]'; exit 0 ;;
+    --help|-h) echo 'bash scripts/run-mac.sh [--auto|--interactive|--setup-only] [--new-vm]'; exit 0 ;;
     *) echo "Unknown argument: $arg" >&2; exit 2 ;;
   esac
 done

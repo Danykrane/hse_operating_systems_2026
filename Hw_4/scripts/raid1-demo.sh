@@ -4,14 +4,22 @@ set -Eeuo pipefail
 export LC_ALL=C
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 AUTO=0
+SETUP_ONLY=0
+KEEP=0
+STATE=/run/hw41-manual.env
 case "${1:-}" in
   --auto) AUTO=1 ;;
-  --help|-h) echo 'sudo bash raid1-demo.sh [--auto]'; exit 0 ;;
+  --setup-only) AUTO=1; SETUP_ONLY=1 ;;
+  --help|-h) echo 'sudo bash raid1-demo.sh [--auto|--setup-only]'; exit 0 ;;
   '') ;;
   *) echo 'Unknown argument' >&2; exit 2 ;;
 esac
 [[ $(uname -s) == Linux ]] || { echo 'Run inside Linux VM, not macOS.' >&2; exit 1; }
 [[ $EUID == 0 ]] || { echo 'Run with sudo.' >&2; exit 1; }
+if [[ $SETUP_ONLY == 1 && -e "$STATE" ]]; then
+  echo "Manual stand already recorded in $STATE. Finish and clean it up before creating another." >&2
+  exit 1
+fi
 for cmd in mdadm losetup mkfs.ext4 mount umount mountpoint sha256sum dd blockdev udevadm; do
   command -v "$cmd" >/dev/null || { echo "Missing: $cmd (install mdadm e2fsprogs util-linux udev)" >&2; exit 1; }
 done
@@ -37,6 +45,10 @@ cleanup() {
   local rc=$? safe=1 i backing
   trap - EXIT INT TERM
   set +e
+  if [[ $KEEP == 1 && $rc == 0 ]]; then
+    echo "SETUP=PASS: array retained for manual work; variables in $STATE"
+    exit 0
+  fi
   echo '--- Cleanup: only resources allocated by this run ---'
   if mountpoint -q "$MNT"; then umount "$MNT" || safe=0; fi
   if [[ $MD_OWNED == 1 && -b "$MD" ]]; then
@@ -123,6 +135,16 @@ wait_clean
 [[ $(cat "$SYS/raid_disks") == 2 ]]
 snapshot
 echo 'CHECK initial_healthy=PASS'
+if [[ $SETUP_ONLY == 1 ]]; then
+  # Root-only state file: source it from the root shell used for manual commands.
+  (umask 077; printf 'WORK=%q\nMD=%q\nMNT=%q\nD1=%q\nD2=%q\nD3=%q\nSYS=%q\n' \
+    "$WORK" "$MD" "$MNT" "$D1" "$D2" "$D3" "$SYS" > "$WORK/manual.env")
+  mv "$WORK/manual.env" "$STATE"
+  KEEP=1
+  echo 'Only RAID creation completed. No filesystem, data, failure or replacement performed.'
+  echo 'Next, inside Ubuntu: sudo -i; source /run/hw41-manual.env'
+  exit 0
+fi
 pause
 
 echo '=== 2. ext4, text and binary data ==='
